@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Магнит — Прототип</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Центровка контента */
+.mp-row {
+  justify-content: center;
+}
+
+.magnit-plus-card {
+  text-align: center;
+}
+.chip.more {
+  background: transparent;
+  border: none;
+  color: #999;
+  cursor: default;
+  pointer-events: none; /* полностью отключает клики */
+}
+.moya-volna-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mp-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.mp-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mp-stat {
+  flex: 1;
+}
+
+.mp-qr img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+}
+.mv-icon {
+  margin-left: auto;
+  margin-right: auto;
+}
+  body {
+    background: #f0f0f0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Nunito', sans-serif;
+  }
+
+  /* ── Phone Shell ── */
+  .phone {
+    width: 375px;
+    height: 780px;
+    background: #f7f7f7;
+    border-radius: 40px;
+    overflow: hidden;
+    position: relative;
+  box-shadow: 0 14px 35px rgba(0,0,0,.20), 0 0 0 1px rgba(0,0,0,.06);}
+
+  /* ── Status bar ── */
+  .status-bar {
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 20px 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #111;
+  }
+  .status-bar .notch {
+    width: 100px; height: 24px;
+    background: #111;
+    border-radius: 12px;
+    position: absolute;
+    top: 10px; left: 50%; transform: translateX(-50%);
+  }
+  .status-icons { display: flex; gap: 4px; align-items: center; }
+  .status-icons span { font-size: 11px; }
+
+  /* ── Main screen ── */
+  .screen {
+    height: calc(100% - 44px - 56px);
+    overflow-y: auto;
+    background: #f7f7f7;
+    scrollbar-width: none;
+  }
+  .screen::-webkit-scrollbar { display: none; }
+
+  /* Header */
+  .top-bar {
+    background: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .top-bar .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #eee;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .search-bar {
+    flex: 1;
+    background: #f2f2f2;
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #999;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bell-icon {
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  /* Magnit Plus Card */
+  .magnit-plus-card {
+    background: #fff;
+    margin: 8px 12px;
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .mp-label {
+    font-size: 11px; font-weight: 800; color: #E30613;
+    display: flex; align-items: center; gap: 4px;
+    margin-bottom: 8px;
+  }
+  .mp-label span { background: #E30613; color: #fff; border-radius: 4px; padding: 1px 4px; font-size: 10px; }
+  .mp-row { display: flex; gap: 10px; align-items: center; }
+  .mp-stat { flex: 1; }
+  .mp-stat .val { font-size: 18px; font-weight: 900; color: #111; }
+  .mp-stat .val em { color: #E30613; font-style: normal; font-size: 14px; }
+  .mp-stat .sub { font-size: 10px; color: #888; }
+  .mp-btn {
+    background: #E30613; color: #fff;
+    border: none; border-radius: 10px;
+    padding: 8px 16px; font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .mp-qr { font-size: 28px; }
+
+  /* Моя Волна Banner */
+  .moya-volna-banner {
+    margin: 8px 12px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #E30613 0%, #ff4444 40%, #ff6b6b 70%, #ff8585 100%);
+    padding: 20px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform .15s, box-shadow .15s;
+  }
+  .moya-volna-banner:hover { transform: scale(1.01); box-shadow: 0 8px 24px rgba(227,6,19,.35); }
+  .moya-volna-banner:active { transform: scale(.98); }
+  .mv-blob {
+    position: absolute;
+    width: 140px; height: 140px;
+    background: rgba(255,255,255,.12);
+    border-radius: 50%;
+    top: -20px; right: -20px;
+    animation: blob 4s ease-in-out infinite alternate;
+  }
+  .mv-blob2 {
+    width: 80px; height: 80px;
+    bottom: -20px; left: 30px;
+    top: auto;
+    animation-delay: -2s;
+  }
+  @keyframes blob { from { border-radius: 50%; } to { border-radius: 42% 58% 60% 40% / 44% 50% 50% 56%; } }
+  .mv-title { font-size: 22px; font-weight: 900; color: #fff; position: relative; }
+  .mv-icon {
+    width: 64px; height: 64px;
+    background: rgba(255,255,255,.18);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; font-weight: 900; color: #fff;
+    margin-top: 8px;
+    border: 2px solid rgba(255,255,255,.3);
+    position: relative;
+  }
+
+  /* Service row */
+  .services { display: flex; gap: 12px; margin: 8px 12px; }
+  .service-item { flex: 1; background: #fff; border-radius: 14px; padding: 10px; text-align: center; }
+  .service-item .si-img { font-size: 28px; }
+  .service-item .si-label { font-size: 11px; font-weight: 700; color: #333; margin-top: 4px; }
+
+  /* Categories */
+  .cats { display: flex; gap: 10px; margin: 8px 12px; overflow-x: auto; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 52px; }
+  .cat .ci { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .cat .cl { font-size: 10px; font-weight: 700; color: #555; text-align: center; }
+
+  .section-title {
+    font-size: 15px; font-weight: 800; color: #111;
+    margin: 12px 12px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .section-title a { font-size: 12px; color: #E30613; text-decoration: none; font-weight: 700; }
+
+  /* Offers */
+  .offers { display: flex; gap: 10px; margin: 0 12px 12px; overflow-x: auto; scrollbar-width: none; }
+  .offers::-webkit-scrollbar { display: none; }
+  .offer-card {
+    min-width: 140px; background: #fff; border-radius: 16px; padding: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.06);
+    position: relative;
+  }
+  .offer-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: #E30613; color: #fff;
+    font-size: 10px; font-weight: 800;
+    border-radius: 6px; padding: 2px 6px;
+  }
+  .offer-img { width: 100%; height: 80px; background: #F7F7F7; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 30px; }
+  .offer-name { font-size: 11px; font-weight: 700; color: #333; margin-top: 6px; }
+  .offer-price { font-size: 14px; font-weight: 900; color: #E30613; margin-top: 2px; }
+  .offer-price s { font-size: 10px; color: #aaa; font-weight: 400; }
+  .cart-mini { background: #E30613; color: #fff; border: none; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: 700; margin-top: 6px; cursor: default; width: 100%; }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 56px;
+    background: #fff;
+    border-top: 1px solid #eee;
+    display: flex;
+    align-items: center;
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    gap: 2px; font-size: 10px; font-weight: 700; color: #888;
+    padding: 6px 0;
+    position: relative;
+  }
+  .nav-item.active { color: #E30613; }
+  .nav-item .ni { font-size: 20px; }
+  .cart-bubble {
+    position: absolute; top: 0; left: 50%; transform: translateX(8px);
+    background: #E30613; color: #fff;
+    font-size: 9px; font-weight: 800;
+    border-radius: 10px; padding: 1px 5px;
+  }
+
+  /* ── Bottom Sheets ── */
+  .sheet-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 10;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+  }
+  .sheet-overlay.open { opacity: 1; pointer-events: all; }
+
+  .bottom-sheet {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: #fff;
+    border-radius: 24px 24px 0 0;
+    z-index: 20;
+    transform: translateY(100%);
+    transition: transform .35s cubic-bezier(.32,.72,0,1);
+    max-height: 92%;
+    display: flex; flex-direction: column;
+  }
+  .bottom-sheet.open { transform: translateY(0); }
+
+  .sheet-handle {
+    width: 40px; height: 4px;
+    background: #ddd; border-radius: 2px;
+    margin: 10px auto 0;
+    flex-shrink: 0;
+  }
+  .sheet-header {
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px 16px 8px;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .sheet-header h2 { font-size: 20px; font-weight: 900; color: #E30613; }
+  .sheet-close {
+    position: absolute; right: 16px; top: 12px;
+    width: 30px; height: 30px;
+    border-radius: 50%; background: #f7f7f7;
+    border: none; cursor: pointer;
+    font-size: 16px; display: flex; align-items: center; justify-content: center;
+    color: #666; font-weight: 700;
+    transition: background .15s;
+  }
+  .sheet-close:hover { background: #e0e0e0; }
+  .sheet-body {
+    overflow-y: auto;
+    padding: 8px 16px 24px;
+    flex: 1;
+    scrollbar-width: none;
+  }
+  .sheet-body::-webkit-scrollbar { display: none; }
+
+  /* ── Волна / Анкета Chips ── */
+  .chip-group { margin-bottom: 16px; }
+  .chip-group-title {
+    font-size: 13px; font-weight: 800; color: #E30613;
+    margin-bottom: 8px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+  background: #ffe0e3;
+  border: 2px solid #ffb3ba;
+  color: #E30613;
+  border-radius: 16px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all .15s;
+  user-select: none;
+  font-family: 'Nunito', sans-serif;
+}
+
+.chip.active {
+  background: #E30613;
+  border-color: #E30613;
+  color: #fff;
+}
+  .chip.pink-inactive {
+    background: #ffe0e3;
+    border-color: #ffb3ba;
+    color: #E30613;
+  }
+  .chip.pink-inactive.active {
+    background: #E30613;
+    border-color: #E30613;
+    color: #fff;
+  }
+
+  /* Propose button */
+.propose-btn {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 18px;
+
+  /* ГРАДИЕНТ СРАЗУ НА КНОПКЕ */
+  background: radial-gradient(circle at 50% 0%, #ffd600 0%, #E30613 80%);
+  
+  color: #fff;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  cursor: pointer;
+  margin-top: 8px;
+  font-family: 'Nunito', sans-serif;
+
+  /* УБИРАЕМ СЕРУЮ ПОДСВЕТКУ */
+  box-shadow: none;
+  outline: none;
+
+  transition: transform .15s;
+}
+
+/* минимальный клик-эффект без "свечения" */
+.propose-btn:active {
+  transform: scale(.97);
+}
+  /* ── Recommendations ── */
+  .rec-tabs {
+    display: flex; gap: 8px; margin-bottom: 14px;
+  }
+  .rec-tab {
+    flex: 1; padding: 9px; border-radius: 12px; border: 2px solid #eee;
+    background: #f7f7f7; font-size: 13px; font-weight: 800;
+    color: #888; cursor: pointer; font-family: 'Nunito', sans-serif;
+    transition: all .15s;
+  }
+  .rec-tab.active { background: #E30613; border-color: #E30613; color: #fff; }
+
+  .rec-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+  .rec-card {
+    background: #fff; border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px rgba(0,0,0,.08);
+    transition: transform .15s;
+  }
+  .rec-card:hover { transform: translateY(-3px); }
+  .rec-card-img {
+    width: 100%; height: 110px;
+    background: linear-gradient(135deg, #4caf50, #8bc34a);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 38px;
+    position: relative;
+  }
+  .for-you-badge {
+    position: absolute; top: 6px; left: 6px;
+    background: #ffd600; color: #333;
+    font-size: 9px; font-weight: 800;
+    border-radius: 6px; padding: 2px 5px;
+  }
+  .rec-card-body { padding: 8px 10px 10px; }
+  .rec-card-name { font-size: 12px; font-weight: 700; color: #333; line-height: 1.3; }
+  .rec-card-price { font-size: 16px; font-weight: 900; color: #E30613; margin-top: 4px; }
+  .rec-cart-btn {
+    width: 100%; margin-top: 6px; padding: 6px;
+    background: #E30613; color: #fff; border: none; border-radius: 10px;
+    font-size: 11px; font-weight: 800;
+    cursor: default; font-family: 'Nunito', sans-serif;
+  }
+
+  /* Premium promo */
+  .promo-strip {
+    background: linear-gradient(90deg, #222 0%, #444 100%);
+    margin: 8px 12px; border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .promo-strip .pt { font-size: 11px; color: #ccc; font-weight: 700; }
+  .promo-strip .pb { font-size: 9px; color: #888; }
+  .premium-badge {
+    background: linear-gradient(90deg, #ffd600, #ffb300);
+    color: #111; font-size: 11px; font-weight: 900;
+    border-radius: 8px; padding: 4px 10px;
+  }
+  .mp-qr img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>15:49</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <span>📶</span><span>LTE</span><span>🔋</span>
+    </div>
+  </div>
+
+  <!-- Main screen -->
+  <div class="screen">
+    <!-- Top bar -->
+    <div class="top-bar">
+      <div class="avatar">👤</div>
+      <div class="search-bar">🔍 Искать товары</div>
+      <div class="bell-icon">🔔</div>
+    </div>
+
+    <!-- Magnit Plus -->
+    <div class="magnit-plus-card">
+      <div class="mp-label"><span>М+</span> Магнит Плюс</div>
+
+      <div class="mp-row">
+        <div class="mp-stat">
+          <div class="val">0 <em>М+</em></div>
+          <div class="sub">Бонусы</div>
+        </div>
+
+        <div class="mp-stat">
+          <div class="val">0 <em>М+</em></div>
+          <div class="sub">Кэшбэк в апреле</div>
+        </div>
+        
+        <button class="mp-btn" id="btn-anketa">Анкета</button>
+        <div class="mp-qr">
+  <img src="other/q.jpg" alt="QR" />
+</div>
+      </div>
+    </div>
+
+    <!-- Моя Волна -->
+    <div class="moya-volna-banner" id="btn-volna">
+      <div class="mv-blob"></div>
+      <div class="mv-blob mv-blob2"></div>
+      <div class="mv-title">М.Момент</div>
+      <div class="mv-icon">М+</div>
+    </div>
+
+    <!-- Services -->
+    <div class="services">
+      <div class="service-item">
+        <div class="si-img">🚚</div>
+        <div class="si-label">Доставка</div>
+      </div>
+      <div class="service-item">
+        <div class="si-img">🏪</div>
+        <div class="si-label">Маркет</div>
+      </div>
+    </div>
+
+    <!-- Categories -->
+    <div class="cats">
+      <div class="cat"><div class="ci" style="background:#fff0f0">🎁</div><div class="cl">Выгода</div></div>
+      <div class="cat"><div class="ci" style="background:#fff8f0">💄</div><div class="cl">Косметика</div></div>
+      <div class="cat"><div class="ci" style="background:#f0fff4">🏷️</div><div class="cl">Купоны</div></div>
+      <div class="cat"><div class="ci" style="background:#f0f4ff">🎮</div><div class="cl">Игры</div></div>
+      <div class="cat"><div class="ci" style="background:#fff0f8">🎰</div><div class="cl">Взаймы</div></div>
+    </div>
+
+    <!-- Offers -->
+    <div class="section-title">
+      Предложения для вас <a>Все &rsaquo;</a>
+    </div>
+    <div class="offers">
+      <div class="offer-card">
+        <div class="offer-badge">-50%</div>
+        <div class="offer-img">🧴</div>
+        <div class="offer-name">Блок LAF маникюрный</div>
+        <div class="offer-price">86 ₽ <s>172 ₽</s></div>
+        <button class="cart-mini">🛒 В корзину</button>
+      </div>
+      <div class="offer-card">
+        <div class="offer-badge">-35%</div>
+        <div class="offer-img">🥤</div>
+        <div class="offer-name">Сок апельсиновый</div>
+        <div class="offer-price">119 ₽ <s>185 ₽</s></div>
+        <button class="cart-mini">🛒 В корзину</button>
+      </div>
+      <div class="offer-card">
+        <div class="offer-badge">-20%</div>
+        <div class="offer-img">🍫</div>
+        <div class="offer-name">Шоколад молочный</div>
+        <div class="offer-price">79 ₽ <s>99 ₽</s></div>
+        <button class="cart-mini">🛒 В корзину</button>
+      </div>
+    </div>
+
+    <!-- Promo -->
+    <div class="promo-strip">
+      <div>
+        <div class="pt">До 50% кэшбэка — 30 дней бесплатно</div>
+        <div class="pb">Подключи Магнит Плюс прямо сейчас</div>
+      </div>
+      <div class="premium-badge">ПРЕМИУМ</div>
+    </div>
+
+    <div style="height:16px"></div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="bottom-nav">
+    <div class="nav-item active">
+      <div class="ni">🏠</div><span>Главная</span>
+    </div>
+    <div class="nav-item">
+      <div class="ni">🏪</div><span>В магазин</span>
+    </div>
+    <div class="nav-item">
+      <div class="ni">🚚</div><span>Доставка</span>
+    </div>
+    <div class="nav-item">
+      <div class="ni">📦</div><span>Маркет</span>
+    </div>
+    <div class="nav-item">
+      <div class="ni">💄</div><span>М.Косметик</span>
+      <div class="cart-bubble">2109₽</div>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div class="sheet-overlay" id="overlay"></div>
+
+  <!-- ── Sheet 1: Волна ── -->
+  <div class="bottom-sheet" id="sheet-volna">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Момент</h2>
+      <button class="sheet-close" data-close="sheet-volna">✕</button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="chip-group">
+        <div class="chip-group-title">мне...</div>
+        <div class="chips">
+          <button class="chip">грустно</button>
+          <button class="chip active">весело</button>
+          <button class="chip pink-inactive">тревожно</button>
+          <button class="chip active">одиноко</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <div class="chip-group">
+        <div class="chip-group-title">я на...</div>
+        <div class="chips">
+          <button class="chip active">учёбе</button>
+          <button class="chip">прогулке</button>
+          <button class="chip pink-inactive">тренировке</button>
+          <button class="chip">практике</button>
+          <button class="chip pink-inactive">тусовке</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <div class="chip-group">
+        <div class="chip-group-title">бюджет</div>
+        <div class="chips">
+          <button class="chip active">до 300₽</button>
+          <button class="chip active">до 500₽</button>
+          <button class="chip">не важно</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <button class="propose-btn" id="btn-propose">предложи</button>
+    </div>
+  </div>
+
+  <!-- ── Sheet 2: Анкета ── -->
+  <div class="bottom-sheet" id="sheet-anketa">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Анкета</h2>
+      <button class="sheet-close" data-close="sheet-anketa">✕</button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="chip-group">
+        <div class="chip-group-title">непереносимости</div>
+        <div class="chips">
+          <button class="chip active">лактоза</button>
+         <button class="chip">глютен</button>
+          <button class="chip">диабет</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <div class="chip-group">
+        <div class="chip-group-title">аллергии</div>
+        <div class="chips">
+          <button class="chip active">арахис</button>
+          <button class="chip">орехи</button>
+          <button class="chip pink-inactive">яйца</button>
+          <button class="chip active">яйца</button>
+          <button class="chip">соя</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <div class="chip-group">
+        <div class="chip-group-title">любимые продукты</div>
+        <div class="chips">
+          <button class="chip active">высокобелковое</button>
+          <button class="chip">курица</button>
+          <button class="chip pink-inactive">авокадо</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+      <div class="chip-group">
+        <div class="chip-group-title">не любимые продукты</div>
+        <div class="chips">
+          <button class="chip active">лук</button>
+          <button class="chip">изюм</button>
+          <button class="chip pink-inactive">чеснок</button>
+          <button class="chip">кинза</button>
+          <button class="chip">оливки</button>
+          <div class="chip more">раскрыть</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Sheet 3: Рекомендации ── -->
+  <div class="bottom-sheet" id="sheet-rec">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <h2>Волна</h2>
+      <button class="sheet-close" data-close="sheet-rec">✕</button>
+    </div>
+    <div class="sheet-body">
+
+      <div class="rec-tabs">
+        <button class="rec-tab active">продукты</button>
+        <button class="rec-tab">комбо</button>
+      </div>
+
+      <div class="rec-grid">
+        <div class="rec-card">
+          <div class="rec-card-img">
+            🥪
+            <div class="for-you-badge">для вас!</div>
+          </div>
+          <div class="rec-card-body">
+            <div class="rec-card-name">Сэндвич с грибами</div>
+            <div class="rec-card-price">349 ₽</div>
+            <button class="rec-cart-btn">🛒 В корзину</button>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-card-img">🥗</div>
+          <div class="rec-card-body">
+            <div class="rec-card-name">Салат греческий</div>
+            <div class="rec-card-price">289 ₽</div>
+            <button class="rec-cart-btn">🛒 В корзину</button>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-card-img">🍱</div>
+          <div class="rec-card-body">
+            <div class="rec-card-name">Бокс белковый</div>
+            <div class="rec-card-price">399 ₽</div>
+            <button class="rec-cart-btn">🛒 В корзину</button>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-card-img">🥤</div>
+          <div class="rec-card-body">
+            <div class="rec-card-name">Смузи авокадо</div>
+            <div class="rec-card-price">199 ₽</div>
+            <button class="rec-cart-btn">🛒 В корзину</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+  const overlay = document.getElementById('overlay');
+
+  function openSheet(id) {
+    overlay.classList.add('open');
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeSheet(id) {
+    overlay.classList.remove('open');
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function closeAll() {
+    overlay.classList.remove('open');
+    document.querySelectorAll('.bottom-sheet').forEach(s => s.classList.remove('open'));
+  }
+
+  // Open triggers
+  document.getElementById('btn-volna').addEventListener('click', () => openSheet('sheet-volna'));
+  document.getElementById('btn-anketa').addEventListener('click', () => openSheet('sheet-anketa'));
+  document.getElementById('btn-propose').addEventListener('click', () => {
+    closeSheet('sheet-volna');
+    setTimeout(() => openSheet('sheet-rec'), 100);
+  });
+
+  // Close buttons
+  document.querySelectorAll('.sheet-close').forEach(btn => {
+    btn.addEventListener('click', () => closeAll());
+  });
+
+  // Overlay click closes
+  overlay.addEventListener('click', closeAll);
+
+  // Chip toggles
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+    });
+  });
+
+  // Rec tabs
+  document.querySelectorAll('.rec-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.rec-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>
